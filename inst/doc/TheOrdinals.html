@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Alessandro Albano, Maurizio Romano" />
+
+
+<title>Introduction to TheOrdinals: consensus for preference-approvals</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Introduction to TheOrdinals: consensus for
+preference-approvals</h1>
+<h4 class="author">Alessandro Albano, Maurizio Romano</h4>
+
+
+
+<div id="preference-approvals" class="section level2">
+<h2>Preference-approvals</h2>
+<p>A <em>preference-approval</em> is a pair <span class="math inline">\((\pi, A)\)</span> where <span class="math inline">\(\pi\)</span> is a (weak) ranking of <span class="math inline">\(n\)</span> alternatives and <span class="math inline">\(A\)</span> is the subset of <em>approved</em>
+alternatives. The two components must be consistent: approved
+alternatives are ranked above unapproved ones, and tied alternatives
+share the same approval status (Definition 1 of Albano and Romano,
+2026).</p>
+<p>Throughout the package a set of <span class="math inline">\(m\)</span> preference-approvals is stored as a
+numeric matrix with <span class="math inline">\(2n\)</span> columns: the
+first <span class="math inline">\(n\)</span> columns hold the ranking
+(positions, with ties allowed) and the last <span class="math inline">\(n\)</span> columns hold the approval indicators
+(<code>1</code> approved, <code>0</code> not approved). For example,
+four voters over four alternatives:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>x</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8]</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; [1,]    1    2    3    4    1    1    0    0</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt; [2,]    2    1    3    4    1    0    0    0</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt; [3,]    1    2    4    3    1    1    0    0</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt; [4,]    1    3    2    4    1    1    1    0</span></span></code></pre></div>
+<p>The consistency of a single preference-approval can be checked with
+<code>is_consistent()</code>:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">is_consistent</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>))  <span class="co"># admissible</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">is_consistent</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>), <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>))  <span class="co"># not admissible</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
+<p>Given a ranking, <code>find_approval()</code> enumerates the
+approvals compatible with it, and <code>pa_universe()</code> builds the
+whole universe of preference-approvals on <span class="math inline">\(n\)</span> alternatives:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">find_approval</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt;   V1 V2 V3 V4 V5 V6 V7 V8</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; 1  1  2  2  3  0  0  0  0</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; 2  1  2  2  3  1  0  0  0</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; 3  1  2  2  3  1  1  1  0</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 4  1  2  2  3  1  1  1  1</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="fu">dim</span>(<span class="fu">pa_universe</span>(<span class="dv">3</span>))</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; [1] 44  6</span></span></code></pre></div>
+</div>
+<div id="distance-between-preference-approvals" class="section level2">
+<h2>Distance between preference-approvals</h2>
+<p>The disagreement between two preference-approvals is measured by the
+family of distances <span class="math inline">\(d_\lambda\)</span> of
+Erdamar et al. (2014), a convex combination of the normalised Kemeny
+distance on the ranking component and the normalised Hamming distance on
+the approval component:</p>
+<p><span class="math display">\[
+  d_\lambda\big((\pi_1, A_1), (\pi_2, A_2)\big)
+  = \lambda \, d_R + (1 - \lambda)\, d_A, \qquad \lambda \in [0, 1].
+\]</span></p>
+<p>The function <code>pref_dist()</code> returns the matrix of pairwise
+distances:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">pref_dist</span>(x), <span class="dv">3</span>)              <span class="co"># lambda = 0.5</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt;       1     2     3     4</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; 1 0.000 0.208 0.083 0.208</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; 2 0.208 0.000 0.292 0.417</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; 3 0.083 0.292 0.000 0.292</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; 4 0.208 0.417 0.292 0.000</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">pref_dist</span>(x, <span class="at">lambda =</span> <span class="fl">0.8</span>), <span class="dv">3</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;       1     2     3     4</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; 1 0.000 0.183 0.133 0.183</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 2 0.183 0.000 0.317 0.367</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 3 0.133 0.317 0.000 0.317</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; 4 0.183 0.367 0.317 0.000</span></span></code></pre></div>
+</div>
+<div id="the-diva-consensus" class="section level2">
+<h2>The DIVA consensus</h2>
+<p>DIVA (Divide and Conquer for Preference-Approvals) returns the
+preference-approval that minimises the average distance <span class="math inline">\(d_\lambda\)</span> to the set of voters. The
+result is always admissible.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">diva</span>(x, <span class="at">algorithm =</span> <span class="st">&quot;quick&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>res</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; DIVA consensus preference-approval</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;   algorithm: quick | lambda: 0.5 | search: FALSE</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;   average distance (D_lambda): 0.125</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt;   number of (tied) solutions: 1</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt;   ranking component | approval component:</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;   X1 X2 X3 X4 X5 X6 X7 X8</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; 1  1  2  3  4  1  1  0  0</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>res<span class="sc">$</span>d_lambda</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; [1] 0.125</span></span></code></pre></div>
+<div id="french-presidential-election-2002" class="section level3">
+<h3>French Presidential Election (2002)</h3>
+<p>The dataset <code>french_election_2002</code> contains the admissible
+preference-approvals on the 15 candidates of the first round of the 2002
+French presidential election.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">data</span>(french_election_2002)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">dim</span>(french_election_2002)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; [1] 314  30</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>fc <span class="ot">&lt;-</span> <span class="fu">diva</span>(french_election_2002, <span class="at">algorithm =</span> <span class="st">&quot;quick&quot;</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>fc<span class="sc">$</span>d_lambda</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; [1] 0.2168259</span></span></code></pre></div>
+<p>The consensus ranks Lionel Jospin first; the approved candidates are
+those whose consensus rank is among the top positions:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">15</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>cons <span class="ot">&lt;-</span> fc<span class="sc">$</span>consensus[<span class="dv">1</span>, ]</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">candidate =</span> <span class="fu">colnames</span>(french_election_2002)[<span class="dv">1</span><span class="sc">:</span>n],</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">rank      =</span> <span class="fu">as.numeric</span>(cons[<span class="dv">1</span><span class="sc">:</span>n]),</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">approved  =</span> <span class="fu">as.numeric</span>(cons[(n <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">:</span>(<span class="dv">2</span> <span class="sc">*</span> n)])</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt;      candidate rank approved</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; 1       Bayrou    2        0</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; 2   Besancenot    3        0</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt; 3       Boutin    3        0</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; 4    Cheminade    3        0</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; 5  Chevenement    2        0</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; 6       Chirac    2        0</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt; 7          Hue    3        0</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; 8       Jospin    1        1</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">#&gt; 9    Laguiller    3        0</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co">#&gt; 10     Lalonde    3        0</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co">#&gt; 11      Lepage    3        0</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt; 12      Le Pen    3        0</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt; 13     Madelin    3        0</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co">#&gt; 14      Mamere    2        0</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co">#&gt; 15     Maigret    3        0</span></span></code></pre></div>
+</div>
+<div id="sensitivity-to-the-weighting-parameter" class="section level3">
+<h3>Sensitivity to the weighting parameter</h3>
+<p><code>diva_sensitivity()</code> reports the achieved average distance
+over a grid of <span class="math inline">\(\lambda\)</span>, showing how
+the relative weight of the ranking and the approval components affects
+the consensus:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">diva_sensitivity</span>(french_election_2002)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">plot</span>(s<span class="sc">$</span>lambda, s<span class="sc">$</span>d_lambda, <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">pch =</span> <span class="dv">19</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="fu">expression</span>(lambda), <span class="at">ylab =</span> <span class="fu">expression</span>(D[lambda]),</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;DIVA consensus distance vs lambda&quot;</span>)</span></code></pre></div>
+<p><img src="data:image/png;base64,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" alt="DIVA consensus distance as a function of lambda" /></p>
+</div>
+<div id="formula-1-world-championship-1950" class="section level3">
+<h3>Formula 1 World Championship (1950)</h3>
+<p>The dataset <code>formula1_1950</code> reads the classification of
+each of the 7 Grands Prix of the 1950 season as a ranking of 81 drivers,
+with the top five finishers approved. With 81 alternatives the consensus
+search is heavier, so the call below is shown but not executed in this
+vignette:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">data</span>(formula1_1950)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">diva</span>(formula1_1950, <span class="at">algorithm =</span> <span class="st">&quot;quick&quot;</span>)</span></code></pre></div>
+</div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<ul>
+<li>Albano, A. and Romano, M. (2026). A distance-based aggregation
+method for finding consensus in preference-approvals. <em>Advances in
+Data Analysis and Classification</em>. <a href="https://doi.org/10.1007/s11634-025-00663-4" class="uri">https://doi.org/10.1007/s11634-025-00663-4</a></li>
+<li>Erdamar, B., García-Lapresta, J. L., Pérez-Román, D. and Sanver, M.
+R. (2014). Measuring consensus in a preference-approval context.
+<em>Mathematical Social Sciences</em>, 39–46. <a href="https://doi.org/10.1016/j.mathsocsci.2013.10.005" class="uri">https://doi.org/10.1016/j.mathsocsci.2013.10.005</a></li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
